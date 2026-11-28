@@ -1,80 +1,105 @@
 
 const products = [
-  {id:1,name:"سماعات لاسلكية",category:"إلكترونيات",price:18,icon:"🎧"},
-  {id:2,name:"شاحن سريع",category:"إلكترونيات",price:12,icon:"🔌"},
-  {id:3,name:"كابل شحن",category:"إلكترونيات",price:6,icon:"🔋"},
-  {id:4,name:"غطاء هاتف",category:"إلكترونيات",price:8,icon:"📱"},
-  {id:5,name:"ساعة ذكية",category:"إلكترونيات",price:29,icon:"⌚"},
-  {id:6,name:"حامل هاتف",category:"إلكترونيات",price:9,icon:"📲"}
+  {id: 1, name: "غطاء هاتف", category: "إكسسوارات الهواتف", price: 25000, icon: "📱"},
+  {id: 2, name: "سماعات بلوتوث", category: "إكسسوارات الهواتف", price: 85000, icon: "🎧"},
+  {id: 3, name: "شاحن سريع", category: "إكسسوارات الهواتف", price: 45000, icon: "🔌"},
+  {id: 4, name: "كابل شحن", category: "إكسسوارات الهواتف", price: 18000, icon: "🔋"},
+  {id: 5, name: "شحن PUBG Mobile", category: "شحن الألعاب", price: 50000, icon: "🎮"},
+  {id: 6, name: "شحن Free Fire", category: "شحن الألعاب", price: 40000, icon: "🔥"},
+  {id: 7, name: "شحن Roblox", category: "شحن الألعاب", price: 60000, icon: "🧱"},
+  {id: 8, name: "اشتراك تطبيق", category: "البرامج والتطبيقات", price: 75000, icon: "📲"},
+  {id: 9, name: "برنامج حماية", category: "البرامج والتطبيقات", price: 90000, icon: "🛡️"},
+  {id: 10, name: "بطاقة هدايا رقمية", category: "بطاقات الهدايا", price: 50000, icon: "🎁"},
+  {id: 11, name: "بطاقة Google Play", category: "بطاقات الهدايا", price: 70000, icon: "🎟️"}
 ];
 
 const grid = document.getElementById("productGrid");
 const search = document.getElementById("searchInput");
 let cart = [];
 
+function formatPrice(price) {
+  return new Intl.NumberFormat("ar-SY").format(price) + " ل.س";
+}
+
 function renderProducts() {
+  if (!grid || !search) return;
+
   const term = search.value.trim().toLowerCase();
-  const filtered = products.filter(p =>
-    p.name.toLowerCase().includes(term) ||
-    p.category.toLowerCase().includes(term)
-  );
+
+  const filtered = products.filter(function(p) {
+    return p.name.toLowerCase().includes(term) ||
+      p.category.toLowerCase().includes(term);
+  });
 
   grid.innerHTML = "";
 
-  filtered.forEach(p => {
+  filtered.forEach(function(p) {
     const card = document.createElement("article");
     card.className = "product";
+
     card.innerHTML = `
       <div class="product-art">${p.icon}</div>
       <div class="product-info">
         <span class="product-category">${p.category}</span>
         <h3>${p.name}</h3>
         <div class="product-bottom">
-          <span class="price">${p.price} €</span>
+          <span class="price">${formatPrice(p.price)}</span>
           <button class="add-button" data-id="${p.id}">أضف للسلة</button>
         </div>
-      </div>`;
+      </div>
+    `;
+
     grid.appendChild(card);
   });
 
-  document.getElementById("resultCount").textContent =
-    filtered.length + " منتجات";
-  document.getElementById("emptyState").classList.toggle(
-    "hidden", filtered.length > 0
-  );
+  const count = document.getElementById("resultCount");
+  if (count) count.textContent = filtered.length + " منتجات";
+
+  const empty = document.getElementById("emptyState");
+  if (empty) empty.classList.toggle("hidden", filtered.length > 0);
 }
 
-search.addEventListener("input", renderProducts);
+if (search) {
+  search.addEventListener("input", renderProducts);
+}
 
-grid.addEventListener("click", function(event) {
-  const button = event.target.closest("[data-id]");
-  if (!button) return;
+if (grid) {
+  grid.addEventListener("click", function(event) {
+    const button = event.target.closest("[data-id]");
+    if (!button) return;
 
-  const product = products.find(p => p.id === Number(button.dataset.id));
-  cart.push(product);
+    const product = products.find(function(p) {
+      return p.id === Number(button.dataset.id);
+    });
 
-  document.getElementById("cartCount").textContent = cart.length;
-  alert("تمت إضافة المنتج إلى السلة");
-});
+    if (!product) return;
 
-document.getElementById("cartButton").addEventListener("click", function() {
-  alert("عدد المنتجات في السلة: " + cart.length);
-});
+    cart.push(product);
 
-document.getElementById("sellerButton").addEventListener("click", function() {
-  const name = prompt("اكتب اسم المنتج:");
-  if (!name) return;
+    const count = document.getElementById("cartCount");
+    if (count) count.textContent = cart.length;
 
-  const price = Number(prompt("اكتب السعر باليورو:"));
-  if (!price || price <= 0) {
-    alert("السعر غير صحيح");
-    return;
-  }
+    alert("تمت إضافة المنتج إلى السلة");
+  });
+}
 
-  alert("تم استلام المنتج تجريبياً. يجب ربط المراجعة بقاعدة البيانات قبل نشره.");
-});
+const cartButton = document.getElementById("cartButton");
 
-document.getElementById("year").textContent = new Date().getFullYear();
+if (cartButton) {
+  cartButton.addEventListener("click", function() {
+    alert("عدد المنتجات في السلة: " + cart.length);
+  });
+}
+
+const sellerButton = document.getElementById("sellerButton");
+
+if (sellerButton) {
+  sellerButton.addEventListener("click", function() {
+    alert("سيتم تفعيل تسجيل البائعين ومراجعة المنتجات لاحقاً.");
+  });
+}
+
+const year = document.getElementById("year");
+if (year) year.textContent = new Date().getFullYear();
 
 renderProducts();
-
