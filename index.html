@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="سوقي - سوقك الإلكتروني لعرض وشراء المنتجات">
+  <title>سوقي | Souqi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="سوقي الرئيسية"><span class="brand-mark">س</span> سوقي</a>
+    <form class="search" id="searchForm"><input id="searchInput" type="search" placeholder="ابحث عن منتج أو متجر..." aria-label="ابحث عن منتج"><button>بحث</button></form>
+    <button class="cart-button" id="cartButton">السلة <span id="cartCount">0</span></button>
+  </header>
+  <main>
+    <section class="hero">
+      <div><p class="eyebrow">سوقك في مكان واحد</p><h1>اكتشف منتجات مميزة<br>من بائعين مستقلين</h1><p class="hero-copy">تسوّق بسهولة، وقارن الخيارات، وتواصل مع البائع مباشرة.</p><a class="primary-link" href="#products">ابدأ التسوق</a></div>
+      <div class="hero-art" aria-hidden="true"><span>🛍️</span><i>✦</i><b>€</b></div>
+    </section>
+    <section class="section">
+      <div class="section-heading"><div><p class="eyebrow">تصفّح حسب النوع</p><h2>الأقسام</h2></div></div>
+      <div class="categories" id="categories">
+        <button class="category active" data-category="الكل"><span>✨</span> الكل</button>
+        <button class="category" data-category="إلكترونيات"><span>📱</span> إلكترونيات</button>
+        <button class="category" data-category="أزياء"><span>👕</span> أزياء</button>
+        <button class="category" data-category="المنزل"><span>🏡</span> المنزل</button>
+        <button class="category" data-category="رياضة"><span>⚽</span> رياضة</button>
+      </div>
+    </section>
+    <section class="section" id="products">
+      <div class="section-heading"><div><p class="eyebrow">اختيارات لك</p><h2>منتجات مختارة</h2></div><span class="muted" id="resultCount"></span></div>
+      <div class="product-grid" id="productGrid"></div>
+      <p class="empty hidden" id="emptyState">لا توجد منتجات مطابقة. جرّب كلمة بحث أخرى.</p>
+    </section>
+    <section class="seller-banner"><div><p class="eyebrow">هل لديك منتجات؟</p><h2>ابدأ البيع على سوقي</h2><p>اعرض منتجاتك أمام عملاء جدد. هذه نسخة تجريبية أولية لواجهة البائع.</p></div><button class="primary-button" id="sellerButton">إضافة منتج تجريبي</button></section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">س</span> سوقي</a><p>© <span id="year"></span> سوقي Souqi — تجربة أولية قيد التطوير.</p></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
