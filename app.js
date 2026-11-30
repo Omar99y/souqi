@@ -3,33 +3,67 @@
 const SUPABASE_URL = "https://zddewidbalgqrrummdjn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CPnDjQWD475d919MW1q6wQ_Kofi5pGv";
 
+// إنشاء اتصال Supabase
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+// عناصر الصفحة
 const grid = document.getElementById("productGrid");
 const search = document.getElementById("searchInput");
 const cartCount = document.getElementById("cartCount");
 const resultCount = document.getElementById("resultCount");
 const emptyState = document.getElementById("emptyState");
 
+const authPanel = document.getElementById("authPanel");
+const authToggle = document.getElementById("authToggle");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authMessage = document.getElementById("authMessage");
+const authUser = document.getElementById("authUser");
+
+const loginButton = document.getElementById("loginButton");
+const signupButton = document.getElementById("signupButton");
+const logoutButton = document.getElementById("logoutButton");
+
 let products = [];
 let cart = [];
+let currentCategory = "الكل";
+let currentUser = null;
 
+// تنسيق السعر
 function formatPrice(price) {
-  return new Intl.NumberFormat("ar-SY").format(Number(price) || 0) + " ل.س";
+  return new Intl.NumberFormat("ar-SY").format(
+    Number(price) || 0
+  ) + " ل.س";
 }
 
+// عرض رسالة
 function showMessage(message) {
   if (grid) {
     grid.textContent = message;
   }
 }
 
+// عرض المنتجات
 function renderProducts() {
   if (!grid) return;
 
-  const term = search ? search.value.trim().toLowerCase() : "";
+  const term = search
+    ? search.value.trim().toLowerCase()
+    : "";
 
   const filtered = products.filter(function(product) {
-    return String(product.name || "").toLowerCase().includes(term) ||
+    const matchesSearch =
+      String(product.name || "").toLowerCase().includes(term) ||
       String(product.category || "").toLowerCase().includes(term);
+
+    const matchesCategory =
+      currentCategory === "الكل" ||
+      product.category === currentCategory;
+
+    return matchesSearch && matchesCategory;
   });
 
   grid.replaceChildren();
@@ -86,7 +120,6 @@ function renderProducts() {
     bottom.append(price, button);
     info.append(category, name, bottom);
     card.append(art, info);
-
     grid.appendChild(card);
   });
 
@@ -95,47 +128,267 @@ function renderProducts() {
   }
 
   if (emptyState) {
-    emptyState.classList.toggle("hidden", filtered.length > 0);
+    emptyState.classList.toggle(
+      "hidden",
+      filtered.length > 0
+    );
   }
 }
 
+// تحميل المنتجات المعتمدة فقط
 async function loadProducts() {
   showMessage("جارٍ تحميل المنتجات المعتمدة...");
 
-  const url = SUPABASE_URL +
-    "/rest/v1/products?select=id,name,category,description,price,condition,image_url,stock" +
-    "&approval_status=eq.approved&is_active=eq.true&order=created_at.desc";
-
   try {
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        "apikey": SUPABASE_KEY
-      }
-    });
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("id,name,category,description,price,condition,image_url,stock")
+      .eq("approval_status", "approved")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
 
-    if (!response.ok) {
-      throw new Error("خطأ في الاتصال: " + response.status);
-    }
+    if (error) throw error;
 
-    products = await response.json();
-
-    if (!Array.isArray(products)) {
-      throw new Error("البيانات المستلمة غير صحيحة");
-    }
-
+    products = data || [];
     renderProducts();
 
   } catch (error) {
-    console.error("Souqi error:", error);
+    console.error("Souqi products error:", error);
     showMessage("تعذر تحميل المنتجات. تحقق من الاتصال وصلاحيات قاعدة البيانات.");
   }
 }
+
+// فتح وإغلاق نافذة الحساب
+if (authToggle && authPanel) {
+  authToggle.addEventListener("click", function() {
+    authPanel.classList.toggle("hidden");
+  });
+}
+
+// إظهار رسائل الحساب
+function setAuthMessage(message) {
+  if (authMessage) {
+    authMessage.textContent = message;
+  }
+}
+
+// تحديث واجهة الحساب
+function updateAuthUI(user) {
+  currentUser = user || null;
+
+  if (authToggle) {
+    authToggle.textContent = currentUser
+      ? "حسابي"
+      : "دخول / تسجيل";
+  }
+
+  if (loginButton) {
+    loginButton.classList.toggle("hidden", !!currentUser);
+  }
+
+  if (signupButton) {
+    signupButton.classList.toggle("hidden", !!currentUser);
+  }
+
+  if (logoutButton) {
+    logoutButton.classList.toggle("hidden", !currentUser);
+  }
+
+  if (authEmail) {
+    authEmail.classList.toggle("hidden", !!currentUser);
+  }
+
+  if (authPassword) {
+    authPassword.classList.toggle("hidden", !!currentUser);
+  }
+
+  if (authUser) {
+    authUser.textContent = currentUser
+      ? "تم تسجيل الدخول: " + currentUser.email
+      : "أنت تتصفح سوقي كزائر.";
+  }
+}
+
+// التحقق من دور المستخدم
+async function loadUserRole(user) {
+  if (!user) return;
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (data && data.role === "admin" && authUser) {
+      authUser.textContent =
+        "مرحباً بك، تم تسجيل الدخول بصلاحية المدير: " +
+        user.email;
+    }
+
+  } catch (error) {
+    console.error("Souqi role error:", error);
+  }
+}
+
+// إنشاء حساب جديد
+if (signupButton) {
+  signupButton.addEventListener("click", async function() {
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    if (!email || !password) {
+      setAuthMessage("يرجى إدخال البريد الإلكتروني وكلمة المرور.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setAuthMessage("يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.");
+      return;
+    }
+
+    signupButton.disabled = true;
+    setAuthMessage("جارٍ إنشاء الحساب...");
+
+    try {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          emailRedirectTo:
+            window.location.origin + window.location.pathname
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        setAuthMessage("تم إنشاء الحساب وتسجيل الدخول بنجاح.");
+      } else {
+        setAuthMessage(
+          "تم إنشاء الحساب. تحقق من بريدك الإلكتروني واضغط رابط التأكيد."
+        );
+      }
+
+    } catch (error) {
+      console.error("Souqi signup error:", error);
+
+      setAuthMessage(
+        error.message === "User already registered"
+          ? "هذا البريد مسجل مسبقاً. حاول تسجيل الدخول."
+          : "تعذر إنشاء الحساب: " + error.message
+      );
+
+    } finally {
+      signupButton.disabled = false;
+    }
+  });
+}
+
+// تسجيل الدخول
+if (loginButton) {
+  loginButton.addEventListener("click", async function() {
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    if (!email || !password) {
+      setAuthMessage("أدخل البريد الإلكتروني وكلمة المرور أولاً.");
+      return;
+    }
+
+    loginButton.disabled = true;
+    setAuthMessage("جارٍ تسجيل الدخول...");
+
+    try {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      if (error) throw error;
+
+      setAuthMessage("تم تسجيل الدخول بنجاح.");
+
+    } catch (error) {
+      console.error("Souqi login error:", error);
+
+      setAuthMessage(
+        error.message === "Invalid login credentials"
+          ? "البريد الإلكتروني أو كلمة المرور غير صحيحة."
+          : error.message === "Email not confirmed"
+            ? "يرجى تأكيد بريدك الإلكتروني أولاً."
+            : "تعذر تسجيل الدخول: " + error.message
+      );
+
+    } finally {
+      loginButton.disabled = false;
+    }
+  });
+}
+
+// تسجيل الخروج
+if (logoutButton) {
+  logoutButton.addEventListener("click", async function() {
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      setAuthMessage("تعذر تسجيل الخروج: " + error.message);
+      return;
+    }
+
+    setAuthMessage("تم تسجيل الخروج بنجاح.");
+  });
+}
+
+// متابعة حالة تسجيل الدخول
+supabaseClient.auth.onAuthStateChange(function(event, session) {
+  const user = session ? session.user : null;
+
+  updateAuthUI(user);
+
+  if (user) {
+    setTimeout(function() {
+      loadUserRole(user);
+    }, 0);
+  }
+});
+
+// البحث
+const searchForm = document.getElementById("searchForm");
 
 if (search) {
   search.addEventListener("input", renderProducts);
 }
 
+if (searchForm) {
+  searchForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+    renderProducts();
+  });
+}
+
+// الأقسام
+const categories = document.getElementById("categories");
+
+if (categories) {
+  categories.addEventListener("click", function(event) {
+    const button = event.target.closest("[data-category]");
+
+    if (!button) return;
+
+    currentCategory = button.dataset.category;
+
+    categories.querySelectorAll(".category").forEach(function(item) {
+      item.classList.toggle("active", item === button);
+    });
+
+    renderProducts();
+  });
+}
+
+// السلة
 const cartButton = document.getElementById("cartButton");
 
 if (cartButton) {
@@ -144,18 +397,27 @@ if (cartButton) {
   });
 }
 
+// بدء البيع
 const sellerButton = document.getElementById("sellerButton");
 
 if (sellerButton) {
   sellerButton.addEventListener("click", function() {
-    alert("سيتم تفعيل تسجيل البائعين بعد تجهيز نظام الحسابات.");
+    if (!currentUser) {
+      authPanel.classList.remove("hidden");
+      setAuthMessage("سجّل الدخول أولاً للبدء بطلب فتح متجرك.");
+      return;
+    }
+
+    alert("تم تسجيل دخولك. سنجهز الآن نموذج طلب فتح المتجر.");
   });
 }
 
+// السنة الحالية
 const year = document.getElementById("year");
 
 if (year) {
   year.textContent = new Date().getFullYear();
 }
 
+// بدء التشغيل
 loadProducts();
