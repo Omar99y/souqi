@@ -136,7 +136,42 @@ function renderProducts() {
 }
 
 // تحميل المنتجات المعتمدة فقط
-async function loadProducts() {
+async function loadUserRole(user) {
+  const dashboard = document.getElementById("adminDashboard");
+
+  if (!user) {
+    if (dashboard) dashboard.classList.add("hidden");
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (data && data.role === "admin") {
+      if (authUser) {
+        authUser.textContent =
+          "مرحباً بك، أنت المدير: " + user.email;
+      }
+
+      if (dashboard) {
+        dashboard.classList.remove("hidden");
+        loadAdminDashboard();
+      }
+    } else {
+      if (dashboard) dashboard.classList.add("hidden");
+    }
+
+  } catch (error) {
+    console.error("Souqi role error:", error);
+    if (dashboard) dashboard.classList.add("hidden");
+  }
+}
   showMessage("جارٍ تحميل المنتجات المعتمدة...");
 
   try {
@@ -421,3 +456,172 @@ if (year) {
 
 // بدء التشغيل
 loadProducts();
+// تحميل بيانات لوحة المدير
+async function loadAdminDashboard() {
+  await loadPendingSellers();
+  await loadPendingProducts();
+}
+
+// عرض طلبات البائعين
+async function loadPendingSellers() {
+  const area = document.getElementById("adminSellers");
+  if (!area) return;
+
+  area.textContent = "جارٍ تحميل الطلبات...";
+
+  const { data, error } = await supabaseClient
+    .from("sellers")
+    .select("id,full_name,email,phone,store_name,status")
+    .eq("status", "pending");
+
+  if (error) {
+    area.textContent = "تعذر تحميل طلبات البائعين.";
+    console.error(error);
+    return;
+  }
+
+  area.replaceChildren();
+
+  if (!data || data.length === 0) {
+    area.textContent = "لا توجد طلبات بائعين حالياً.";
+    return;
+  }
+
+  data.forEach(function(seller) {
+    const card = document.createElement("div");
+    card.className = "product";
+
+    const name = document.createElement("h3");
+    name.textContent = seller.store_name || seller.full_name || "متجر جديد";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "الاسم: " + (seller.full_name || "غير محدد") +
+      " — البريد: " + (seller.email || "غير محدد") +
+      " — الهاتف: " + (seller.phone || "غير محدد");
+
+    const approve = document.createElement("button");
+    approve.className = "add-button";
+    approve.textContent = "قبول البائع";
+    approve.onclick = function() {
+      reviewSeller(seller.id, "approved");
+    };
+
+    const reject = document.createElement("button");
+    reject.className = "add-button";
+    reject.textContent = "رفض الطلب";
+    reject.onclick = function() {
+      reviewSeller(seller.id, "rejected");
+    };
+
+    card.append(name, details, approve, reject);
+    area.appendChild(card);
+  });
+}
+
+// قبول أو رفض البائع
+async function reviewSeller(id, status) {
+  const confirmed = confirm(
+    status === "approved"
+      ? "هل تريد قبول هذا البائع؟"
+      : "هل تريد رفض طلب هذا البائع؟"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("sellers")
+    .update({ status: status })
+    .eq("id", id);
+
+  if (error) {
+    alert("تعذر تحديث الطلب. " + error.message);
+    return;
+  }
+
+  alert("تم تحديث طلب البائع.");
+  loadPendingSellers();
+}
+
+// عرض المنتجات التي تنتظر الموافقة
+async function loadPendingProducts() {
+  const area = document.getElementById("adminProducts");
+  if (!area) return;
+
+  area.textContent = "جارٍ تحميل المنتجات...";
+
+  const { data, error } = await supabaseClient
+    .from("products")
+    .select("id,name,category,price,description")
+    .eq("approval_status", "pending");
+
+  if (error) {
+    area.textContent = "تعذر تحميل المنتجات.";
+    console.error(error);
+    return;
+  }
+
+  area.replaceChildren();
+
+  if (!data || data.length === 0) {
+    area.textContent = "لا توجد منتجات بانتظار الموافقة.";
+    return;
+  }
+
+  data.forEach(function(product) {
+    const card = document.createElement("div");
+    card.className = "product";
+
+    const name = document.createElement("h3");
+    name.textContent = product.name || "منتج جديد";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "القسم: " + (product.category || "غير محدد") +
+      " — السعر: " + formatPrice(product.price);
+
+    const approve = document.createElement("button");
+    approve.className = "add-button";
+    approve.textContent = "الموافقة على المنتج";
+    approve.onclick = function() {
+      reviewProduct(product.id, "approved");
+    };
+
+    const reject = document.createElement("button");
+    reject.className = "add-button";
+    reject.textContent = "رفض المنتج";
+    reject.onclick = function() {
+      reviewProduct(product.id, "rejected");
+    };
+
+    card.append(name, details, approve, reject);
+    area.appendChild(card);
+  });
+}
+
+// قبول أو رفض المنتج
+async function reviewProduct(id, status) {
+  const confirmed = confirm(
+    status === "approved"
+      ? "هل تريد نشر هذا المنتج؟"
+      : "هل تريد رفض هذا المنتج؟"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("products")
+    .update({
+      approval_status: status,
+      reviewed_at: new Date().toISOString()
+    })
+    .eq("id", id);
+
+  if (error) {
+    alert("تعذر تحديث المنتج. " + error.message);
+    return;
+  }
+
+  alert("تم تحديث حالة المنتج.");
+  loadPendingProducts();
+    }
