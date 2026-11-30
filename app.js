@@ -1,86 +1,139 @@
 
-const products = [
-  {id: 1, name: "غطاء هاتف", category: "إكسسوارات الهواتف", price: 25000, icon: "📱"},
-  {id: 2, name: "سماعات بلوتوث", category: "إكسسوارات الهواتف", price: 85000, icon: "🎧"},
-  {id: 3, name: "شاحن سريع", category: "إكسسوارات الهواتف", price: 45000, icon: "🔌"},
-  {id: 4, name: "كابل شحن", category: "إكسسوارات الهواتف", price: 18000, icon: "🔋"},
-  {id: 5, name: "شحن PUBG Mobile", category: "شحن الألعاب", price: 50000, icon: "🎮"},
-  {id: 6, name: "شحن Free Fire", category: "شحن الألعاب", price: 40000, icon: "🔥"},
-  {id: 7, name: "شحن Roblox", category: "شحن الألعاب", price: 60000, icon: "🧱"},
-  {id: 8, name: "اشتراك تطبيق", category: "البرامج والتطبيقات", price: 75000, icon: "📲"},
-  {id: 9, name: "برنامج حماية", category: "البرامج والتطبيقات", price: 90000, icon: "🛡️"},
-  {id: 10, name: "بطاقة هدايا رقمية", category: "بطاقات الهدايا", price: 50000, icon: "🎁"},
-  {id: 11, name: "بطاقة Google Play", category: "بطاقات الهدايا", price: 70000, icon: "🎟️"}
-];
+// إعدادات الاتصال بمشروع سوقي
+const SUPABASE_URL = "https://zddewidbalgqrrummdjn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CPnDjQWD475d919MW1q6wQ_Kofi5pGv";
 
 const grid = document.getElementById("productGrid");
 const search = document.getElementById("searchInput");
+const cartCount = document.getElementById("cartCount");
+const resultCount = document.getElementById("resultCount");
+const emptyState = document.getElementById("emptyState");
+
+let products = [];
 let cart = [];
 
 function formatPrice(price) {
-  return new Intl.NumberFormat("ar-SY").format(price) + " ل.س";
+  return new Intl.NumberFormat("ar-SY").format(Number(price) || 0) + " ل.س";
+}
+
+function showMessage(message) {
+  if (grid) {
+    grid.textContent = message;
+  }
 }
 
 function renderProducts() {
-  if (!grid || !search) return;
+  if (!grid) return;
 
-  const term = search.value.trim().toLowerCase();
+  const term = search ? search.value.trim().toLowerCase() : "";
 
-  const filtered = products.filter(function(p) {
-    return p.name.toLowerCase().includes(term) ||
-      p.category.toLowerCase().includes(term);
+  const filtered = products.filter(function(product) {
+    return String(product.name || "").toLowerCase().includes(term) ||
+      String(product.category || "").toLowerCase().includes(term);
   });
 
-  grid.innerHTML = "";
+  grid.replaceChildren();
 
-  filtered.forEach(function(p) {
+  filtered.forEach(function(product) {
     const card = document.createElement("article");
     card.className = "product";
 
-    card.innerHTML = `
-      <div class="product-art">${p.icon}</div>
-      <div class="product-info">
-        <span class="product-category">${p.category}</span>
-        <h3>${p.name}</h3>
-        <div class="product-bottom">
-          <span class="price">${formatPrice(p.price)}</span>
-          <button class="add-button" data-id="${p.id}">أضف للسلة</button>
-        </div>
-      </div>
-    `;
+    const art = document.createElement("div");
+    art.className = "product-art";
+
+    if (product.image_url) {
+      const img = document.createElement("img");
+      img.src = product.image_url;
+      img.alt = product.name || "صورة المنتج";
+      img.loading = "lazy";
+      art.appendChild(img);
+    } else {
+      art.textContent = "📦";
+    }
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const category = document.createElement("span");
+    category.className = "product-category";
+    category.textContent = product.category || "منتجات";
+
+    const name = document.createElement("h3");
+    name.textContent = product.name || "منتج";
+
+    const bottom = document.createElement("div");
+    bottom.className = "product-bottom";
+
+    const price = document.createElement("span");
+    price.className = "price";
+    price.textContent = formatPrice(product.price);
+
+    const button = document.createElement("button");
+    button.className = "add-button";
+    button.textContent = "أضف للسلة";
+    button.type = "button";
+
+    button.addEventListener("click", function() {
+      cart.push(product);
+
+      if (cartCount) {
+        cartCount.textContent = cart.length;
+      }
+
+      alert("تمت إضافة المنتج إلى السلة");
+    });
+
+    bottom.append(price, button);
+    info.append(category, name, bottom);
+    card.append(art, info);
 
     grid.appendChild(card);
   });
 
-  const count = document.getElementById("resultCount");
-  if (count) count.textContent = filtered.length + " منتجات";
+  if (resultCount) {
+    resultCount.textContent = filtered.length + " منتجات";
+  }
 
-  const empty = document.getElementById("emptyState");
-  if (empty) empty.classList.toggle("hidden", filtered.length > 0);
+  if (emptyState) {
+    emptyState.classList.toggle("hidden", filtered.length > 0);
+  }
+}
+
+async function loadProducts() {
+  showMessage("جارٍ تحميل المنتجات المعتمدة...");
+
+  const url = SUPABASE_URL +
+    "/rest/v1/products?select=id,name,category,description,price,condition,image_url,stock" +
+    "&approval_status=eq.approved&is_active=eq.true&order=created_at.desc";
+
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "apikey": SUPABASE_KEY
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("خطأ في الاتصال: " + response.status);
+    }
+
+    products = await response.json();
+
+    if (!Array.isArray(products)) {
+      throw new Error("البيانات المستلمة غير صحيحة");
+    }
+
+    renderProducts();
+
+  } catch (error) {
+    console.error("Souqi error:", error);
+    showMessage("تعذر تحميل المنتجات. تحقق من الاتصال وصلاحيات قاعدة البيانات.");
+  }
 }
 
 if (search) {
   search.addEventListener("input", renderProducts);
-}
-
-if (grid) {
-  grid.addEventListener("click", function(event) {
-    const button = event.target.closest("[data-id]");
-    if (!button) return;
-
-    const product = products.find(function(p) {
-      return p.id === Number(button.dataset.id);
-    });
-
-    if (!product) return;
-
-    cart.push(product);
-
-    const count = document.getElementById("cartCount");
-    if (count) count.textContent = cart.length;
-
-    alert("تمت إضافة المنتج إلى السلة");
-  });
 }
 
 const cartButton = document.getElementById("cartButton");
@@ -95,11 +148,14 @@ const sellerButton = document.getElementById("sellerButton");
 
 if (sellerButton) {
   sellerButton.addEventListener("click", function() {
-    alert("سيتم تفعيل تسجيل البائعين ومراجعة المنتجات لاحقاً.");
+    alert("سيتم تفعيل تسجيل البائعين بعد تجهيز نظام الحسابات.");
   });
 }
 
 const year = document.getElementById("year");
-if (year) year.textContent = new Date().getFullYear();
 
-renderProducts();
+if (year) {
+  year.textContent = new Date().getFullYear();
+}
+
+loadProducts();
