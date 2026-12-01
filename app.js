@@ -135,7 +135,7 @@ function renderProducts() {
   }
 }
 
-// تحميل المنتجات المعتمدة فقط
+// التحقق من دور المستخدم
 async function loadUserRole(user) {
   const dashboard = document.getElementById("adminDashboard");
 
@@ -172,6 +172,9 @@ async function loadUserRole(user) {
     if (dashboard) dashboard.classList.add("hidden");
   }
 }
+
+// تحميل المنتجات المعتمدة فقط
+async function loadProducts() {
   showMessage("جارٍ تحميل المنتجات المعتمدة...");
 
   try {
@@ -241,30 +244,6 @@ function updateAuthUI(user) {
     authUser.textContent = currentUser
       ? "تم تسجيل الدخول: " + currentUser.email
       : "أنت تتصفح سوقي كزائر.";
-  }
-}
-
-// التحقق من دور المستخدم
-async function loadUserRole(user) {
-  if (!user) return;
-
-  try {
-    const { data, error } = await supabaseClient
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (error) throw error;
-
-    if (data && data.role === "admin" && authUser) {
-      authUser.textContent =
-        "مرحباً بك، تم تسجيل الدخول بصلاحية المدير: " +
-        user.email;
-    }
-
-  } catch (error) {
-    console.error("Souqi role error:", error);
   }
 }
 
@@ -387,6 +366,9 @@ supabaseClient.auth.onAuthStateChange(function(event, session) {
     setTimeout(function() {
       loadUserRole(user);
     }, 0);
+  } else {
+    const dashboard = document.getElementById("adminDashboard");
+    if (dashboard) dashboard.classList.add("hidden");
   }
 });
 
@@ -438,7 +420,7 @@ const sellerButton = document.getElementById("sellerButton");
 if (sellerButton) {
   sellerButton.addEventListener("click", function() {
     if (!currentUser) {
-      authPanel.classList.remove("hidden");
+      if (authPanel) authPanel.classList.remove("hidden");
       setAuthMessage("سجّل الدخول أولاً للبدء بطلب فتح متجرك.");
       return;
     }
@@ -454,8 +436,6 @@ if (year) {
   year.textContent = new Date().getFullYear();
 }
 
-// بدء التشغيل
-loadProducts();
 // تحميل بيانات لوحة المدير
 async function loadAdminDashboard() {
   await loadPendingSellers();
@@ -624,4 +604,7 @@ async function reviewProduct(id, status) {
 
   alert("تم تحديث حالة المنتج.");
   loadPendingProducts();
-    }
+}
+
+// بدء تحميل المنتجات
+loadProducts();
