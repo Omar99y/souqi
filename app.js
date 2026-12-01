@@ -949,3 +949,76 @@ async function startApp() {
 }
 
 startApp();
+ل الطلب";
+      }
+      return;
+    }
+
+    if (existing) {
+      if (message) {
+        message.textContent =
+          "لديك طلب متجر مسجل مسبقاً. حالة الطلب: " + existing.status;
+      }
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "إرسال الطلب";
+      }
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("sellers")
+      .insert({
+        user_id: currentUser.id,
+        full_name: fullName,
+        email: currentUser.email,
+        phone: phone,
+        store_name: storeName,
+        status: "pending"
+      });
+
+    if (error) {
+      console.error("Seller insert error:", error);
+      if (message) {
+        message.textContent = "تعذر إرسال الطلب: " + error.message;
+      }
+    } else {
+      if (message) {
+        message.textContent =
+          "تم إرسال طلب فتح المتجر بنجاح. انتظر موافقة الإدارة.";
+      }
+      $("sellerForm")?.reset();
+    }
+
+    if (submitButton) {
+      submitButton.disabled = false;
+      submitButton.textContent = "إرسال الطلب";
+    }
+  });
+}
+
+/* =========================================
+   تشغيل التطبيق
+   ========================================= */
+
+async function startApp() {
+  await loadProducts();
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error("Session error:", error);
+  }
+
+  await loadUserRole(data?.session?.user || null);
+
+  supabaseClient.auth.onAuthStateChange(
+    async (_event, session) => {
+      await loadUserRole(session?.user || null);
+    }
+  );
+
+  updateCartCount();
+}
+
+startApp();
