@@ -98,6 +98,22 @@
         <p>أنشئ حساباً واطلب فتح متجرك بعد تسجيل الدخول.</p>
       </div>
       <button class="primary-button" id="sellerButton" type="button">ابدأ البيع</button>
+    </section>    <section class="seller-form-panel hidden" id="sellerFormPanel">
+      <h2>طلب فتح متجر جديد</h2>
+      <p>أدخل بياناتك، وسيصل طلبك إلى المدير للمراجعة قبل تفعيل متجرك.</p>
+      <form id="sellerForm">
+        <label for="sellerFullName">الاسم الكامل</label>
+        <input id="sellerFullName" type="text" required maxlength="100" placeholder="اكتب اسمك الكامل">
+
+        <label for="sellerStoreName">اسم المتجر</label>
+        <input id="sellerStoreName" type="text" required maxlength="100" placeholder="اكتب اسم المتجر">
+
+        <label for="sellerPhone">رقم الهاتف</label>
+        <input id="sellerPhone" type="tel" required maxlength="30" placeholder="اكتب رقم هاتفك">
+
+        <p id="sellerFormMessage" role="status"></p>
+        <button class="primary-button" id="sellerSubmit" type="submit">إرسال طلب فتح المتجر</button>
+      </form>
     </section>
   </main>
 <!-- لوحة تحكم المدير -->
