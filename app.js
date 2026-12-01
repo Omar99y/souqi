@@ -608,3 +608,41 @@ async function reviewProduct(id, status) {
 
 // بدء تحميل المنتجات
 loadProducts();
+// فحص إضافي لصلاحية المدير
+(async function() {
+  const dashboard = document.getElementById("adminDashboard");
+
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError) {
+    authUser.textContent = "خطأ في الجلسة: " + sessionError.message;
+    return;
+  }
+
+  const user = sessionData.session?.user;
+
+  if (!user) {
+    authUser.textContent = "لم يتم العثور على جلسة تسجيل الدخول.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    authUser.textContent = "خطأ قراءة صلاحية المدير: " + error.message;
+    return;
+  }
+
+  if (data && data.role === "admin") {
+    dashboard.classList.remove("hidden");
+    authUser.textContent = "مرحباً بك، أنت مدير سوقي.";
+    await loadAdminDashboard();
+  } else {
+    authUser.textContent = "لم يتم العثور على صلاحية المدير.";
+  }
+})();
