@@ -3,7 +3,6 @@
 const SUPABASE_URL = "https://zddewidbalgqrrummdjn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CPnDjQWD475d919MW1q6wQ_Kofi5pGv";
 
-// إنشاء اتصال Supabase
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
@@ -27,6 +26,12 @@ const loginButton = document.getElementById("loginButton");
 const signupButton = document.getElementById("signupButton");
 const logoutButton = document.getElementById("logoutButton");
 
+const sellerButton = document.getElementById("sellerButton");
+const sellerFormPanel = document.getElementById("sellerFormPanel");
+const sellerForm = document.getElementById("sellerForm");
+const sellerFormMessage = document.getElementById("sellerFormMessage");
+const sellerSubmit = document.getElementById("sellerSubmit");
+
 let products = [];
 let cart = [];
 let currentCategory = "الكل";
@@ -41,9 +46,7 @@ function formatPrice(price) {
 
 // عرض رسالة
 function showMessage(message) {
-  if (grid) {
-    grid.textContent = message;
-  }
+  if (grid) grid.textContent = message;
 }
 
 // عرض المنتجات
@@ -104,8 +107,8 @@ function renderProducts() {
 
     const button = document.createElement("button");
     button.className = "add-button";
-    button.textContent = "أضف للسلة";
     button.type = "button";
+    button.textContent = "أضف للسلة";
 
     button.addEventListener("click", function() {
       cart.push(product);
@@ -128,48 +131,7 @@ function renderProducts() {
   }
 
   if (emptyState) {
-    emptyState.classList.toggle(
-      "hidden",
-      filtered.length > 0
-    );
-  }
-}
-
-// التحقق من دور المستخدم
-async function loadUserRole(user) {
-  const dashboard = document.getElementById("adminDashboard");
-
-  if (!user) {
-    if (dashboard) dashboard.classList.add("hidden");
-    return;
-  }
-
-  try {
-    const { data, error } = await supabaseClient
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (error) throw error;
-
-    if (data && data.role === "admin") {
-      if (authUser) {
-        authUser.textContent =
-          "مرحباً بك، أنت المدير: " + user.email;
-      }
-
-      if (dashboard) {
-        dashboard.classList.remove("hidden");
-        loadAdminDashboard();
-      }
-    } else {
-      if (dashboard) dashboard.classList.add("hidden");
-    }
-
-  } catch (error) {
-    console.error("Souqi role error:", error);
-    if (dashboard) dashboard.classList.add("hidden");
+    emptyState.classList.toggle("hidden", filtered.length > 0);
   }
 }
 
@@ -196,18 +158,9 @@ async function loadProducts() {
   }
 }
 
-// فتح وإغلاق نافذة الحساب
-if (authToggle && authPanel) {
-  authToggle.addEventListener("click", function() {
-    authPanel.classList.toggle("hidden");
-  });
-}
-
-// إظهار رسائل الحساب
+// رسائل الحساب
 function setAuthMessage(message) {
-  if (authMessage) {
-    authMessage.textContent = message;
-  }
+  if (authMessage) authMessage.textContent = message;
 }
 
 // تحديث واجهة الحساب
@@ -215,9 +168,7 @@ function updateAuthUI(user) {
   currentUser = user || null;
 
   if (authToggle) {
-    authToggle.textContent = currentUser
-      ? "حسابي"
-      : "دخول / تسجيل";
+    authToggle.textContent = currentUser ? "حسابي" : "دخول / تسجيل";
   }
 
   if (loginButton) {
@@ -245,6 +196,51 @@ function updateAuthUI(user) {
       ? "تم تسجيل الدخول: " + currentUser.email
       : "أنت تتصفح سوقي كزائر.";
   }
+}
+
+// التحقق من دور المستخدم
+async function loadUserRole(user) {
+  const dashboard = document.getElementById("adminDashboard");
+
+  if (!user) {
+    if (dashboard) dashboard.classList.add("hidden");
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (data && data.role === "admin") {
+      if (dashboard) {
+        dashboard.classList.remove("hidden");
+      }
+
+      if (authUser) {
+        authUser.textContent = "مرحباً بك، أنت المدير: " + user.email;
+      }
+
+      await loadAdminDashboard();
+    } else {
+      if (dashboard) dashboard.classList.add("hidden");
+    }
+
+  } catch (error) {
+    console.error("Souqi role error:", error);
+    if (dashboard) dashboard.classList.add("hidden");
+  }
+}
+
+// فتح وإغلاق نافذة الحساب
+if (authToggle && authPanel) {
+  authToggle.addEventListener("click", function() {
+    authPanel.classList.toggle("hidden");
+  });
 }
 
 // إنشاء حساب جديد
@@ -281,9 +277,7 @@ if (signupButton) {
       if (data.session) {
         setAuthMessage("تم إنشاء الحساب وتسجيل الدخول بنجاح.");
       } else {
-        setAuthMessage(
-          "تم إنشاء الحساب. تحقق من بريدك الإلكتروني واضغط رابط التأكيد."
-        );
+        setAuthMessage("تم إنشاء الحساب. تحقق من بريدك الإلكتروني واضغط رابط التأكيد.");
       }
 
     } catch (error) {
@@ -392,7 +386,6 @@ const categories = document.getElementById("categories");
 if (categories) {
   categories.addEventListener("click", function(event) {
     const button = event.target.closest("[data-category]");
-
     if (!button) return;
 
     currentCategory = button.dataset.category;
@@ -414,14 +407,7 @@ if (cartButton) {
   });
 }
 
-// بدء البيع
-
-const sellerButton = document.getElementById("sellerButton");
-const sellerFormPanel = document.getElementById("sellerFormPanel");
-const sellerForm = document.getElementById("sellerForm");
-const sellerFormMessage = document.getElementById("sellerFormMessage");
-const sellerSubmit = document.getElementById("sellerSubmit");
-
+// بدء البيع وفتح نموذج المتجر
 if (sellerButton) {
   sellerButton.addEventListener("click", function() {
     if (!currentUser) {
@@ -437,6 +423,7 @@ if (sellerButton) {
   });
 }
 
+// إرسال طلب فتح متجر
 if (sellerForm) {
   sellerForm.addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -492,23 +479,13 @@ if (sellerForm) {
       sellerForm.reset();
 
     } catch (error) {
-      console.error(error);
+      console.error("Souqi seller request error:", error);
       sellerFormMessage.textContent =
         "تعذر إرسال الطلب: " + error.message;
+
     } finally {
       sellerSubmit.disabled = false;
     }
-  });
-}
-
-  sellerButton.addEventListener("click", function() {
-    if (!currentUser) {
-      if (authPanel) authPanel.classList.remove("hidden");
-      setAuthMessage("سجّل الدخول أولاً للبدء بطلب فتح متجرك.");
-      return;
-    }
-
-    alert("تم تسجيل دخولك. سنجهز الآن نموذج طلب فتح المتجر.");
   });
 }
 
@@ -691,6 +668,7 @@ async function reviewProduct(id, status) {
 
 // بدء تحميل المنتجات
 loadProducts();
+
 // فحص إضافي لصلاحية المدير
 (async function() {
   const dashboard = document.getElementById("adminDashboard");
@@ -699,16 +677,15 @@ loadProducts();
     await supabaseClient.auth.getSession();
 
   if (sessionError) {
-    authUser.textContent = "خطأ في الجلسة: " + sessionError.message;
+    if (authUser) {
+      authUser.textContent = "خطأ في الجلسة: " + sessionError.message;
+    }
     return;
   }
 
   const user = sessionData.session?.user;
 
-  if (!user) {
-    authUser.textContent = "لم يتم العثور على جلسة تسجيل الدخول.";
-    return;
-  }
+  if (!user) return;
 
   const { data, error } = await supabaseClient
     .from("user_roles")
@@ -717,15 +694,15 @@ loadProducts();
     .maybeSingle();
 
   if (error) {
-    authUser.textContent = "خطأ قراءة صلاحية المدير: " + error.message;
+    if (authUser) {
+      authUser.textContent = "خطأ قراءة صلاحية المدير: " + error.message;
+    }
     return;
   }
 
   if (data && data.role === "admin") {
-    dashboard.classList.remove("hidden");
-    authUser.textContent = "مرحباً بك، أنت مدير سوقي.";
+    if (dashboard) dashboard.classList.remove("hidden");
+    if (authUser) authUser.textContent = "مرحباً بك، أنت مدير سوقي.";
     await loadAdminDashboard();
-  } else {
-    authUser.textContent = "لم يتم العثور على صلاحية المدير.";
   }
 })();
