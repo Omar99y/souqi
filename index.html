@@ -9,13 +9,16 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
   <header class="topbar">
     <a class="brand" href="#" aria-label="سوقي الرئيسية">
       <span class="brand-mark">س</span> سوقي
     </a>
 
     <form class="search" id="searchForm">
-      <input id="searchInput" type="search" placeholder="ابحث عن منتج أو متجر..." aria-label="ابحث عن منتج">
+      <input id="searchInput" type="search"
+        placeholder="ابحث عن منتج أو متجر..."
+        aria-label="ابحث عن منتج">
       <button type="submit">بحث</button>
     </form>
 
@@ -33,15 +36,25 @@
     <p>سجّل الدخول أو أنشئ حساباً جديداً للمتابعة.</p>
 
     <label for="authEmail">البريد الإلكتروني</label>
-    <input id="authEmail" type="email" placeholder="أدخل بريدك الإلكتروني" autocomplete="email">
+    <input id="authEmail" type="email"
+      placeholder="أدخل بريدك الإلكتروني"
+      autocomplete="email">
 
     <label for="authPassword">كلمة المرور</label>
-    <input id="authPassword" type="password" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+    <input id="authPassword" type="password"
+      placeholder="أدخل كلمة المرور"
+      autocomplete="current-password">
 
     <div class="auth-actions">
-      <button class="primary-button" id="loginButton" type="button">تسجيل الدخول</button>
-      <button class="primary-button" id="signupButton" type="button">إنشاء حساب</button>
-      <button class="cart-button hidden" id="logoutButton" type="button">تسجيل الخروج</button>
+      <button class="primary-button" id="loginButton" type="button">
+        تسجيل الدخول
+      </button>
+      <button class="primary-button" id="signupButton" type="button">
+        إنشاء حساب
+      </button>
+      <button class="cart-button hidden" id="logoutButton" type="button">
+        تسجيل الخروج
+      </button>
     </div>
 
     <p id="authUser"></p>
@@ -53,9 +66,12 @@
       <div>
         <p class="eyebrow">سوقك في مكان واحد</p>
         <h1>اكتشف منتجات مميزة<br>من بائعين مستقلين</h1>
-        <p class="hero-copy">تسوّق بسهولة، وقارن الخيارات، وتواصل مع البائع مباشرة.</p>
+        <p class="hero-copy">
+          تسوّق بسهولة، وقارن الخيارات، وتواصل مع البائع مباشرة.
+        </p>
         <a class="primary-link" href="#products">ابدأ التسوق</a>
       </div>
+
       <div class="hero-art" aria-hidden="true">
         <span>🛍️</span><i>✦</i><b>€</b>
       </div>
@@ -70,11 +86,11 @@
       </div>
 
       <div class="categories" id="categories">
-        <button class="category active" data-category="الكل"><span>✨</span> الكل</button>
-        <button class="category" data-category="إلكترونيات"><span>📱</span> إلكترونيات</button>
-        <button class="category" data-category="أزياء"><span>👕</span> أزياء</button>
-        <button class="category" data-category="المنزل"><span>🏡</span> المنزل</button>
-        <button class="category" data-category="رياضة"><span>⚽</span> رياضة</button>
+        <button class="category active" data-category="الكل">✨ الكل</button>
+        <button class="category" data-category="إلكترونيات">📱 إلكترونيات</button>
+        <button class="category" data-category="أزياء">👕 أزياء</button>
+        <button class="category" data-category="المنزل">🏡 المنزل</button>
+        <button class="category" data-category="رياضة">⚽ رياضة</button>
       </div>
     </section>
 
@@ -88,7 +104,9 @@
       </div>
 
       <div class="product-grid" id="productGrid"></div>
-      <p class="empty hidden" id="emptyState">لا توجد منتجات مطابقة. جرّب كلمة بحث أخرى.</p>
+      <p class="empty hidden" id="emptyState">
+        لا توجد منتجات مطابقة. جرّب كلمة بحث أخرى.
+      </p>
     </section>
 
     <section class="seller-banner">
@@ -97,46 +115,123 @@
         <h2>ابدأ البيع على سوقي</h2>
         <p>أنشئ حساباً واطلب فتح متجرك بعد تسجيل الدخول.</p>
       </div>
-      <button class="primary-button" id="sellerButton" type="button">ابدأ البيع</button>
-    </section>    <section class="seller-form-panel hidden" id="sellerFormPanel">
+      <button class="primary-button" id="sellerButton" type="button">
+        ابدأ البيع
+      </button>
+    </section>
+
+    <section class="seller-form-panel hidden" id="sellerFormPanel">
       <h2>طلب فتح متجر جديد</h2>
-      <p>أدخل بياناتك، وسيصل طلبك إلى المدير للمراجعة قبل تفعيل متجرك.</p>
+      <p>أدخل بياناتك، وسيصل طلبك إلى المدير للمراجعة.</p>
+
       <form id="sellerForm">
         <label for="sellerFullName">الاسم الكامل</label>
-        <input id="sellerFullName" type="text" required maxlength="100" placeholder="اكتب اسمك الكامل">
+        <input id="sellerFullName" type="text" required
+          maxlength="100" placeholder="اكتب اسمك الكامل">
 
         <label for="sellerStoreName">اسم المتجر</label>
-        <input id="sellerStoreName" type="text" required maxlength="100" placeholder="اكتب اسم المتجر">
+        <input id="sellerStoreName" type="text" required
+          maxlength="100" placeholder="اكتب اسم المتجر">
 
         <label for="sellerPhone">رقم الهاتف</label>
-        <input id="sellerPhone" type="tel" required maxlength="30" placeholder="اكتب رقم هاتفك">
+        <input id="sellerPhone" type="tel" required
+          maxlength="30" placeholder="اكتب رقم هاتفك">
 
         <p id="sellerFormMessage" role="status"></p>
-        <button class="primary-button" id="sellerSubmit" type="submit">إرسال طلب فتح المتجر</button>
+        <button class="primary-button" id="sellerSubmit" type="submit">
+          إرسال طلب فتح المتجر
+        </button>
       </form>
     </section>
   </main>
-<!-- لوحة تحكم المدير -->
-<section class="section hidden" id="adminDashboard">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">إدارة سوقي</p>
-      <h2>لوحة تحكم المدير</h2>
+
+  <!-- لوحة المدير -->
+  <section class="section admin-dashboard hidden" id="adminDashboard">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">إدارة سوقي</p>
+        <h2>لوحة تحكم المدير</h2>
+        <p>مرحباً بك في مركز إدارة سوقي.</p>
+      </div>
+      <button class="cart-button" id="adminRefresh" type="button">
+        تحديث البيانات
+      </button>
     </div>
-  </div>
 
-  <h3>طلبات البائعين</h3>
-  <div id="adminSellers">
-    جارٍ تحميل طلبات البائعين...
-  </div>
+    <!-- أزرار التنقل -->
+    <nav class="admin-navigation" aria-label="أقسام الإدارة">
+      <button type="button" class="admin-tab active"
+        data-admin-tab="overview">الرئيسية</button>
 
-  <h3>المنتجات بانتظار الموافقة</h3>
-  <div id="adminProducts">
-    جارٍ تحميل المنتجات...
-  </div>
-</section>
+      <button type="button" class="admin-tab"
+        data-admin-tab="sellers">طلبات البائعين</button>
+
+      <button type="button" class="admin-tab"
+        data-admin-tab="products">مراجعة المنتجات</button>
+
+      <button type="button" class="admin-tab"
+        data-admin-tab="stores">المتاجر</button>
+    </nav>
+
+    <!-- الصفحة الرئيسية -->
+    <div class="admin-panel" id="adminOverview">
+      <h3>ملخص سوقي</h3>
+
+      <div class="admin-stats">
+        <div class="admin-stat">
+          <span>طلبات البائعين</span>
+          <strong id="statPendingSellers">0</strong>
+        </div>
+
+        <div class="admin-stat">
+          <span>المنتجات المعلقة</span>
+          <strong id="statPendingProducts">0</strong>
+        </div>
+
+        <div class="admin-stat">
+          <span>المتاجر المقبولة</span>
+          <strong id="statApprovedStores">0</strong>
+        </div>
+      </div>
+
+      <h3>الوصول السريع</h3>
+      <div class="admin-quick-actions">
+        <button type="button" class="primary-button"
+          data-admin-tab="sellers">مراجعة طلبات البائعين</button>
+
+        <button type="button" class="primary-button"
+          data-admin-tab="products">مراجعة المنتجات</button>
+
+        <button type="button" class="primary-button"
+          data-admin-tab="stores">عرض المتاجر</button>
+      </div>
+    </div>
+
+    <!-- إدارة البائعين -->
+    <div class="admin-panel hidden" id="adminSellersPanel">
+      <h3>طلبات البائعين</h3>
+      <div id="adminSellers">جارٍ تحميل طلبات البائعين...</div>
+    </div>
+
+    <!-- إدارة المنتجات -->
+    <div class="admin-panel hidden" id="adminProductsPanel">
+      <h3>المنتجات بانتظار الموافقة</h3>
+      <div id="adminProducts">جارٍ تحميل المنتجات...</div>
+    </div>
+
+    <!-- المتاجر -->
+    <div class="admin-panel hidden" id="adminStoresPanel">
+      <h3>المتاجر المسجلة</h3>
+      <div id="adminStores">جارٍ تحميل المتاجر...</div>
+    </div>
+
+  </section>
+
   <footer>
-    <a class="brand" href="#"><span class="brand-mark">س</span> سوقي</a>
+    <a class="brand" href="#">
+      <span class="brand-mark">س</span> سوقي
+    </a>
     <p>© <span id="year"></span> سوقي Souqi — منصتك للتسوق.</p>
   </footer>
 
