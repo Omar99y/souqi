@@ -415,9 +415,92 @@ if (cartButton) {
 }
 
 // بدء البيع
+
 const sellerButton = document.getElementById("sellerButton");
+const sellerFormPanel = document.getElementById("sellerFormPanel");
+const sellerForm = document.getElementById("sellerForm");
+const sellerFormMessage = document.getElementById("sellerFormMessage");
+const sellerSubmit = document.getElementById("sellerSubmit");
 
 if (sellerButton) {
+  sellerButton.addEventListener("click", function() {
+    if (!currentUser) {
+      if (authPanel) authPanel.classList.remove("hidden");
+      setAuthMessage("سجّل الدخول أولاً للبدء بطلب فتح متجرك.");
+      return;
+    }
+
+    if (sellerFormPanel) {
+      sellerFormPanel.classList.remove("hidden");
+      sellerFormPanel.scrollIntoView({ behavior: "smooth" });
+    }
+  });
+}
+
+if (sellerForm) {
+  sellerForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+      sellerFormMessage.textContent = "سجّل الدخول أولاً.";
+      return;
+    }
+
+    const fullName = document.getElementById("sellerFullName").value.trim();
+    const storeName = document.getElementById("sellerStoreName").value.trim();
+    const phone = document.getElementById("sellerPhone").value.trim();
+
+    if (!fullName || !storeName || !phone) {
+      sellerFormMessage.textContent = "يرجى تعبئة جميع الحقول.";
+      return;
+    }
+
+    sellerSubmit.disabled = true;
+    sellerFormMessage.textContent = "جارٍ إرسال طلبك...";
+
+    try {
+      const { data: existing, error: checkError } = await supabaseClient
+        .from("sellers")
+        .select("id,status")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      if (checkError) throw checkError;
+
+      if (existing) {
+        sellerFormMessage.textContent =
+          "لديك طلب سابق، وحالته: " + existing.status;
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("sellers")
+        .insert({
+          user_id: currentUser.id,
+          full_name: fullName,
+          email: currentUser.email,
+          phone: phone,
+          store_name: storeName,
+          status: "pending"
+        });
+
+      if (error) throw error;
+
+      sellerFormMessage.textContent =
+        "تم إرسال طلبك بنجاح! انتظر موافقة المدير.";
+
+      sellerForm.reset();
+
+    } catch (error) {
+      console.error(error);
+      sellerFormMessage.textContent =
+        "تعذر إرسال الطلب: " + error.message;
+    } finally {
+      sellerSubmit.disabled = false;
+    }
+  });
+}
+
   sellerButton.addEventListener("click", function() {
     if (!currentUser) {
       if (authPanel) authPanel.classList.remove("hidden");
