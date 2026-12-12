@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -31,6 +30,7 @@
     </button>
   </header>
 
+  <!-- تسجيل الدخول -->
   <section class="auth-panel hidden" id="authPanel">
     <h2>مرحباً بك في سوقي</h2>
     <p>سجّل الدخول أو أنشئ حساباً جديداً للمتابعة.</p>
@@ -62,6 +62,8 @@
   </section>
 
   <main>
+
+    <!-- الواجهة الرئيسية -->
     <section class="hero">
       <div>
         <p class="eyebrow">سوقك في مكان واحد</p>
@@ -73,10 +75,11 @@
       </div>
 
       <div class="hero-art" aria-hidden="true">
-        <span>🛍️</span><i>✦</i><b>€</b>
+        <span>🛍️</span><i>✦</i><b>ل.س</b>
       </div>
     </section>
 
+    <!-- الأقسام -->
     <section class="section">
       <div class="section-heading">
         <div>
@@ -91,9 +94,13 @@
         <button class="category" data-category="أزياء">👕 أزياء</button>
         <button class="category" data-category="المنزل">🏡 المنزل</button>
         <button class="category" data-category="رياضة">⚽ رياضة</button>
+        <button class="category" data-category="إكسسوارات الهواتف">🎧 إكسسوارات الهواتف</button>
+        <button class="category" data-category="شحن الألعاب">🎮 شحن الألعاب</button>
+        <button class="category" data-category="البرامج والتطبيقات">📲 البرامج والتطبيقات</button>
       </div>
     </section>
 
+    <!-- المنتجات -->
     <section class="section" id="products">
       <div class="section-heading">
         <div>
@@ -104,22 +111,26 @@
       </div>
 
       <div class="product-grid" id="productGrid"></div>
+
       <p class="empty hidden" id="emptyState">
         لا توجد منتجات مطابقة. جرّب كلمة بحث أخرى.
       </p>
     </section>
 
+    <!-- دعوة البائعين -->
     <section class="seller-banner">
       <div>
         <p class="eyebrow">هل لديك منتجات؟</p>
         <h2>ابدأ البيع على سوقي</h2>
         <p>أنشئ حساباً واطلب فتح متجرك بعد تسجيل الدخول.</p>
       </div>
+
       <button class="primary-button" id="sellerButton" type="button">
         ابدأ البيع
       </button>
     </section>
 
+    <!-- طلب فتح متجر -->
     <section class="seller-form-panel hidden" id="sellerFormPanel">
       <h2>طلب فتح متجر جديد</h2>
       <p>أدخل بياناتك، وسيصل طلبك إلى المدير للمراجعة.</p>
@@ -138,11 +149,13 @@
           maxlength="30" placeholder="اكتب رقم هاتفك">
 
         <p id="sellerFormMessage" role="status"></p>
+
         <button class="primary-button" id="sellerSubmit" type="submit">
           إرسال طلب فتح المتجر
         </button>
       </form>
     </section>
+
   </main>
 
   <!-- لوحة المدير -->
@@ -154,13 +167,15 @@
         <h2>لوحة تحكم المدير</h2>
         <p>مرحباً بك في مركز إدارة سوقي.</p>
       </div>
+
       <button class="cart-button" id="adminRefresh" type="button">
         تحديث البيانات
       </button>
     </div>
 
-    <!-- أزرار التنقل -->
+    <!-- أزرار لوحة المدير -->
     <nav class="admin-navigation" aria-label="أقسام الإدارة">
+
       <button type="button" class="admin-tab active"
         data-admin-tab="overview">الرئيسية</button>
 
@@ -172,13 +187,18 @@
 
       <button type="button" class="admin-tab"
         data-admin-tab="stores">المتاجر</button>
+
+      <button type="button" class="admin-tab"
+        data-admin-tab="addProduct">➕ إضافة منتج</button>
+
     </nav>
 
-    <!-- الصفحة الرئيسية -->
+    <!-- الرئيسية -->
     <div class="admin-panel" id="adminOverview">
       <h3>ملخص سوقي</h3>
 
       <div class="admin-stats">
+
         <div class="admin-stat">
           <span>طلبات البائعين</span>
           <strong id="statPendingSellers">0</strong>
@@ -193,9 +213,11 @@
           <span>المتاجر المقبولة</span>
           <strong id="statApprovedStores">0</strong>
         </div>
+
       </div>
 
       <h3>الوصول السريع</h3>
+
       <div class="admin-quick-actions">
         <button type="button" class="primary-button"
           data-admin-tab="sellers">مراجعة طلبات البائعين</button>
@@ -205,16 +227,19 @@
 
         <button type="button" class="primary-button"
           data-admin-tab="stores">عرض المتاجر</button>
+
+        <button type="button" class="primary-button"
+          data-admin-tab="addProduct">إضافة منتج جديد</button>
       </div>
     </div>
 
-    <!-- إدارة البائعين -->
+    <!-- طلبات البائعين -->
     <div class="admin-panel hidden" id="adminSellersPanel">
       <h3>طلبات البائعين</h3>
       <div id="adminSellers">جارٍ تحميل طلبات البائعين...</div>
     </div>
 
-    <!-- إدارة المنتجات -->
+    <!-- مراجعة المنتجات -->
     <div class="admin-panel hidden" id="adminProductsPanel">
       <h3>المنتجات بانتظار الموافقة</h3>
       <div id="adminProducts">جارٍ تحميل المنتجات...</div>
@@ -226,12 +251,107 @@
       <div id="adminStores">جارٍ تحميل المتاجر...</div>
     </div>
 
+    <!-- إضافة منتج جديد -->
+    <div class="admin-panel hidden" id="adminAddProductPanel">
+
+      <h3>إضافة منتج جديد إلى سوقي</h3>
+
+      <p>
+        أضف بيانات المنتج واختر المتجر الذي سيظهر المنتج باسمه.
+      </p>
+
+      <form id="newProductForm">
+
+        <label for="newProductName">اسم المنتج</label>
+        <input
+          id="newProductName"
+          type="text"
+          maxlength="150"
+          placeholder="مثال: سماعات بلوتوث"
+          required
+        >
+
+        <label for="newProductCategory">قسم المنتج</label>
+        <select id="newProductCategory" required>
+          <option value="">اختر القسم</option>
+          <option value="إكسسوارات الهواتف">إكسسوارات الهواتف</option>
+          <option value="شحن الألعاب">شحن الألعاب</option>
+          <option value="البرامج والتطبيقات">البرامج والتطبيقات</option>
+          <option value="إلكترونيات">إلكترونيات</option>
+          <option value="أزياء">أزياء</option>
+          <option value="المنزل">المنزل</option>
+          <option value="رياضة">رياضة</option>
+        </select>
+
+        <label for="newProductPrice">السعر بالليرة السورية</label>
+        <input
+          id="newProductPrice"
+          type="number"
+          min="1"
+          step="1"
+          placeholder="مثال: 85000"
+          required
+        >
+
+        <label for="newProductDescription">وصف المنتج</label>
+        <textarea
+          id="newProductDescription"
+          rows="4"
+          maxlength="1000"
+          placeholder="اكتب وصفاً واضحاً للمنتج..."
+        ></textarea>
+
+        <label for="newProductImage">رابط صورة المنتج</label>
+        <input
+          id="newProductImage"
+          type="url"
+          placeholder="https://example.com/image.jpg"
+        >
+
+        <label for="newProductSeller">اختر المتجر أو البائع</label>
+        <select id="newProductSeller" required>
+          <option value="">جارٍ تحميل المتاجر...</option>
+        </select>
+
+        <label for="newProductCondition">حالة المنتج</label>
+        <select id="newProductCondition">
+          <option value="new">جديد</option>
+          <option value="used">مستعمل</option>
+          <option value="digital">خدمة رقمية</option>
+        </select>
+
+        <label for="newProductStock">الكمية المتوفرة</label>
+        <input
+          id="newProductStock"
+          type="number"
+          min="0"
+          step="1"
+          value="1"
+          required
+        >
+
+        <p id="newProductMessage" role="status"></p>
+
+        <button
+          class="primary-button"
+          id="newProductSubmit"
+          type="submit"
+        >
+          إضافة المنتج
+        </button>
+
+      </form>
+
+    </div>
+
   </section>
 
+  <!-- التذييل -->
   <footer>
     <a class="brand" href="#">
       <span class="brand-mark">س</span> سوقي
     </a>
+
     <p>© <span id="year"></span> سوقي Souqi — منصتك للتسوق.</p>
   </footer>
 
@@ -239,5 +359,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
+
 </body>
 </html>
