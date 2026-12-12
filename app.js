@@ -775,3 +775,105 @@ document.addEventListener("click", async (event) => {
       productButton.dataset.reviewProduct
     );
   
+  }
+});
+
+/* =========================================
+   طلب فتح متجر
+   ========================================= */
+
+if ($("sellerButton")) {
+  $("sellerButton").addEventListener("click", () => {
+    if (!currentUser) {
+      $("authPanel")?.classList.remove("hidden");
+      setAuthMessage("سجّل الدخول أولاً لطلب فتح متجر.");
+      $("authPanel")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    $("sellerFormPanel")?.classList.toggle("hidden");
+    $("sellerFormPanel")?.scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+if ($("sellerForm")) {
+  $("sellerForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!currentUser) {
+      if ($("sellerFormMessage")) {
+        $("sellerFormMessage").textContent = "يجب تسجيل الدخول أولاً.";
+      }
+      return;
+    }
+
+    const fullName = $("sellerFullName")?.value.trim();
+    const storeName = $("sellerStoreName")?.value.trim();
+    const phone = $("sellerPhone")?.value.trim();
+    const submit = $("sellerSubmit");
+    const message = $("sellerFormMessage");
+
+    if (!fullName || !storeName || !phone) {
+      if (message) message.textContent = "يرجى ملء جميع الحقول.";
+      return;
+    }
+
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = "جارٍ إرسال الطلب...";
+    }
+
+    try {
+      const { error } = await supabaseClient
+        .from("sellers")
+        .insert({
+          user_id: currentUser.id,
+          full_name: fullName,
+          email: currentUser.email,
+          phone,
+          store_name: storeName,
+          status: "pending"
+        });
+
+      if (error) throw error;
+
+      if (message) message.textContent = "تم إرسال طلب فتح المتجر بنجاح.";
+      event.target.reset();
+    } catch (error) {
+      console.error("Seller request error:", error);
+      if (message) message.textContent = "تعذر إرسال الطلب: " + error.message;
+    } finally {
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = "إرسال طلب فتح المتجر";
+      }
+    }
+  });
+}
+
+/* =========================================
+   تشغيل الموقع
+   ========================================= */
+
+async function startApp() {
+  await loadProducts();
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error("Session error:", error);
+    return;
+  }
+
+  await loadUserRole(data.session?.user || null);
+}
+
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  queueMicrotask(() => {
+    loadUserRole(session?.user || null);
+  });
+});
+
+startApp().catch((error) => {
+  console.error("App startup error:", error);
+});
