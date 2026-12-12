@@ -1,12 +1,16 @@
+
 /* =========================================
    سوقي Souqi - التطبيق الرئيسي
+   النسخة المنظفة والمحدثة
    ========================================= */
 
 const SUPABASE_URL = "https://zddewidbalgqrrummdjn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CPnDjQWD475d919MW1q6wQ_Kofi5pGv";
 
+/* الاتصال بقاعدة البيانات */
+
 if (!window.supabase) {
-  alert("تعذر تحميل خدمة Supabase. تحقق من اتصال الإنترنت ثم حدّث الصفحة.");
+  alert("تعذر تحميل Supabase. تحقق من الإنترنت.");
   throw new Error("Supabase library not loaded");
 }
 
@@ -14,6 +18,8 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+/* المتغيرات الرئيسية */
 
 let currentUser = null;
 let currentRole = null;
@@ -23,7 +29,7 @@ let cart = [];
 const $ = (id) => document.getElementById(id);
 
 /* =========================================
-   أدوات مساعدة
+   الأدوات المساعدة
    ========================================= */
 
 function escapeHTML(value) {
@@ -36,13 +42,33 @@ function escapeHTML(value) {
   })[char]);
 }
 
+/* العملة السورية */
+
 function formatPrice(price) {
-  return new Intl.NumberFormat("ar", {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 2
-  }).format(Number(price) || 0);
+  const amount = Number(price) || 0;
+
+  return new Intl.NumberFormat("ar-SY", {
+    maximumFractionDigits: 0
+  }).format(amount) + " ل.س";
 }
+
+/* التحقق من رابط الصورة */
+
+function safeImageURL(url) {
+  try {
+    const parsed = new URL(String(url || ""), window.location.href);
+
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return escapeHTML(parsed.href);
+    }
+  } catch (error) {
+    console.warn("Invalid image URL");
+  }
+
+  return "";
+}
+
+/* رسائل التنبيه */
 
 function showToast(message) {
   const toast = $("toast");
@@ -66,22 +92,22 @@ function setAuthMessage(message) {
   }
 }
 
-/* السنة الحالية */
+/* السنة */
 
 if ($("year")) {
   $("year").textContent = new Date().getFullYear();
 }
 
 /* =========================================
-   المنتجات
+   تحميل المنتجات
    ========================================= */
 
 async function loadProducts() {
-  const productGrid = $("productGrid");
+  const grid = $("productGrid");
 
-  if (!productGrid) return;
+  if (!grid) return;
 
-  productGrid.innerHTML = "<p>جارٍ تحميل المنتجات...</p>";
+  grid.innerHTML = "<p>جارٍ تحميل المنتجات...</p>";
 
   const { data, error } = await supabaseClient
     .from("products")
@@ -93,7 +119,7 @@ async function loadProducts() {
   if (error) {
     console.error("Products error:", error);
 
-    productGrid.innerHTML = "";
+    grid.innerHTML = "";
 
     if ($("emptyState")) {
       $("emptyState").classList.remove("hidden");
@@ -112,10 +138,14 @@ async function loadProducts() {
   renderProducts();
 }
 
-function renderProducts() {
-  const productGrid = $("productGrid");
+/* =========================================
+   عرض المنتجات والبحث
+   ========================================= */
 
-  if (!productGrid) return;
+function renderProducts() {
+  const grid = $("productGrid");
+
+  if (!grid) return;
 
   const search = $("searchInput")
     ? $("searchInput").value.trim().toLowerCase()
@@ -147,7 +177,7 @@ function renderProducts() {
   }
 
   if (filtered.length === 0) {
-    productGrid.innerHTML = "";
+    grid.innerHTML = "";
 
     if ($("emptyState")) {
       $("emptyState").classList.remove("hidden");
@@ -160,9 +190,11 @@ function renderProducts() {
     $("emptyState").classList.add("hidden");
   }
 
-  productGrid.innerHTML = filtered.map((product) => {
-    const image = product.image_url
-      ? `<img src="${escapeHTML(product.image_url)}"
+  grid.innerHTML = filtered.map((product) => {
+    const imageURL = safeImageURL(product.image_url);
+
+    const image = imageURL
+      ? `<img src="${imageURL}"
           alt="${escapeHTML(product.name)}"
           loading="lazy">`
       : `<div class="product-placeholder">🛍️</div>`;
@@ -174,7 +206,9 @@ function renderProducts() {
         </div>
 
         <div class="product-info">
-          <span class="muted">${escapeHTML(product.category)}</span>
+          <span class="muted">
+            ${escapeHTML(product.category)}
+          </span>
 
           <h3>${escapeHTML(product.name)}</h3>
 
@@ -207,7 +241,7 @@ if ($("searchInput")) {
   $("searchInput").addEventListener("input", renderProducts);
 }
 
-/* الأقسام */
+/* التصنيفات */
 
 document.querySelectorAll(".category").forEach((button) => {
   button.addEventListener("click", () => {
@@ -221,7 +255,7 @@ document.querySelectorAll(".category").forEach((button) => {
 });
 
 /* =========================================
-   السلة
+   سلة التسوق
    ========================================= */
 
 function updateCartCount() {
@@ -268,7 +302,7 @@ if ($("cartButton")) {
     ).join("\n");
 
     alert(
-      `منتجات السلة:\n\n${details}\n\nالإجمالي: ${formatPrice(total)}\n\nهذه سلة تجريبية، ولم يتم تفعيل إتمام الطلب بعد.`
+      `منتجات السلة:\n\n${details}\n\nالإجمالي: ${formatPrice(total)}\n\nإتمام الطلب والدفع غير مفعلين حالياً.`
     );
   });
 }
@@ -282,7 +316,7 @@ function updateAuthInterface(user) {
 
   if ($("authUser")) {
     $("authUser").textContent = loggedIn
-      ? `تم تسجيل الدخول: ${user.email}`
+      ? `تم تسجيل الدخول: ${user.email || ""}`
       : "لم يتم تسجيل الدخول";
   }
 
@@ -305,7 +339,7 @@ function updateAuthInterface(user) {
   }
 }
 
-/* إظهار وإخفاء نافذة الحساب */
+/* نافذة الحساب */
 
 if ($("authToggle")) {
   $("authToggle").addEventListener("click", () => {
@@ -392,7 +426,7 @@ if ($("logoutButton")) {
 }
 
 /* =========================================
-   صلاحيات المدير
+   صلاحيات المستخدم والمدير
    ========================================= */
 
 async function loadUserRole(user) {
@@ -403,9 +437,9 @@ async function loadUserRole(user) {
 
   const dashboard = $("adminDashboard");
 
-  if (!dashboard) return;
-
-  dashboard.classList.add("hidden");
+  if (dashboard) {
+    dashboard.classList.add("hidden");
+  }
 
   if (!user) return;
 
@@ -423,7 +457,10 @@ async function loadUserRole(user) {
   currentRole = data?.role || null;
 
   if (currentRole === "admin") {
-    dashboard.classList.remove("hidden");
+    if (dashboard) {
+      dashboard.classList.remove("hidden");
+    }
+
     await loadAdminDashboard();
   }
 }
@@ -465,7 +502,7 @@ document.querySelectorAll("[data-admin-tab]").forEach((button) => {
 });
 
 /* =========================================
-   إحصائيات لوحة المدير
+   إحصائيات المدير
    ========================================= */
 
 async function getCount(table, column, value) {
@@ -529,8 +566,7 @@ async function loadPendingSellers() {
   if (error) {
     console.error("Sellers error:", error);
 
-    container.textContent =
-      "تعذر تحميل الطلبات. انسخ رسالة الخطأ وأرسلها لي.";
+    container.textContent = "تعذر تحميل طلبات البائعين.";
 
     return;
   }
@@ -570,8 +606,12 @@ async function loadPendingSellers() {
   `).join("");
 }
 
+/* مراجعة البائع */
+
 async function reviewSeller(id, status) {
   if (currentRole !== "admin") return;
+
+  if (!["approved", "rejected"].includes(status)) return;
 
   const { error } = await supabaseClient
     .from("sellers")
@@ -580,9 +620,7 @@ async function reviewSeller(id, status) {
 
   if (error) {
     console.error("Review seller error:", error);
-
     showToast("تعذر تحديث الطلب: " + error.message);
-
     return;
   }
 
@@ -616,8 +654,7 @@ async function loadPendingProducts() {
   if (error) {
     console.error("Pending products error:", error);
 
-    container.textContent =
-      "تعذر تحميل المنتجات. انسخ رسالة الخطأ وأرسلها لي.";
+    container.textContent = "تعذر تحميل المنتجات المعلقة.";
 
     return;
   }
@@ -629,41 +666,49 @@ async function loadPendingProducts() {
     return;
   }
 
-  container.innerHTML = data.map((product) => `
-    <article class="admin-card">
-      <h4>${escapeHTML(product.name)}</h4>
+  container.innerHTML = data.map((product) => {
+    const imageURL = safeImageURL(product.image_url);
 
-      <p>القسم: ${escapeHTML(product.category)}</p>
-      <p>السعر: ${formatPrice(product.price)}</p>
-      <p>الوصف: ${escapeHTML(product.description || "لا يوجد")}</p>
+    return `
+      <article class="admin-card">
+        <h4>${escapeHTML(product.name)}</h4>
 
-      ${product.image_url
-        ? `<img class="admin-product-image"
-            src="${escapeHTML(product.image_url)}"
-            alt="${escapeHTML(product.name)}">`
-        : ""}
+        <p>القسم: ${escapeHTML(product.category)}</p>
+        <p>السعر: ${formatPrice(product.price)}</p>
+        <p>الوصف: ${escapeHTML(product.description || "لا يوجد")}</p>
 
-      <div class="admin-card-actions">
-        <button type="button"
-          class="primary-button"
-          data-review-product="approved"
-          data-id="${escapeHTML(product.id)}">
-          قبول ونشر
-        </button>
+        ${imageURL
+          ? `<img class="admin-product-image"
+              src="${imageURL}"
+              alt="${escapeHTML(product.name)}">`
+          : ""}
 
-        <button type="button"
-          class="cart-button"
-          data-review-product="rejected"
-          data-id="${escapeHTML(product.id)}">
-          رفض
-        </button>
-      </div>
-    </article>
-  `).join("");
+        <div class="admin-card-actions">
+          <button type="button"
+            class="primary-button"
+            data-review-product="approved"
+            data-id="${escapeHTML(product.id)}">
+            قبول ونشر
+          </button>
+
+          <button type="button"
+            class="cart-button"
+            data-review-product="rejected"
+            data-id="${escapeHTML(product.id)}">
+            رفض
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
+
+/* قبول أو رفض المنتج */
 
 async function reviewProduct(id, status) {
   if (currentRole !== "admin") return;
+
+  if (!["approved", "rejected"].includes(status)) return;
 
   const updateData = {
     approval_status: status,
@@ -714,16 +759,13 @@ async function loadAdminStores() {
   if (error) {
     console.error("Stores error:", error);
 
-    container.textContent =
-      "تعذر تحميل المتاجر. انسخ رسالة الخطأ وأرسلها لي.";
+    container.textContent = "تعذر تحميل المتاجر.";
 
     return;
   }
 
   if (!data || data.length === 0) {
-    container.innerHTML =
-      "<p>لا توجد متاجر مسجلة حتى الآن.</p>";
-
+    container.innerHTML = "<p>لا توجد متاجر مسجلة حتى الآن.</p>";
     return;
   }
 
@@ -754,6 +796,8 @@ async function loadAdminDashboard() {
   ]);
 }
 
+/* تحديث بيانات المدير */
+
 if ($("adminRefresh")) {
   $("adminRefresh").addEventListener("click", async () => {
     if (currentRole !== "admin") return;
@@ -763,12 +807,13 @@ if ($("adminRefresh")) {
     button.disabled = true;
     button.textContent = "جارٍ التحديث...";
 
-    await loadAdminDashboard();
-
-    button.disabled = false;
-    button.textContent = "تحديث البيانات";
-
-    showToast("تم تحديث بيانات لوحة الإدارة");
+    try {
+      await loadAdminDashboard();
+      showToast("تم تحديث بيانات لوحة الإدارة");
+    } finally {
+      button.disabled = false;
+      button.textContent = "تحديث البيانات";
+    }
   });
 }
 
@@ -819,6 +864,8 @@ if ($("sellerButton")) {
   });
 }
 
+/* إرسال طلب البائع */
+
 if ($("sellerForm")) {
   $("sellerForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -839,186 +886,4 @@ if ($("sellerForm")) {
     const submitButton = $("sellerSubmit");
     const message = $("sellerFormMessage");
 
-    if (!fullName || !storeName || !phone) {
-      if (message) {
-        message.textContent = "يرجى تعبئة جميع الحقول.";
-      }
-
-      return;
-    }
-
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.textContent = "جارٍ إرسال الطلب...";
-    }
-
-    if (message) {
-      message.textContent = "";
-    }
-
-    const { data: existing, error: checkError } =
-      await supabaseClient
-        .from("sellers")
-        .select("id,status")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-
-    if (checkError) {
-      console.error("Seller check error:", checkError);
-
-      if (message) {
-        message.textContent =
-          "تعذر التحقق من طلبك: " + checkError.message;
-      }
-
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = "إرسال طلب فتح المتجر";
-      }
-
-      return;
-    }
-
-    if (existing) {
-      if (message) {
-        message.textContent =
-          `لديك طلب متجر مسجل. الحالة الحالية: ${existing.status}`;
-      }
-
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = "إرسال طلب فتح المتجر";
-      }
-
-      return;
-    }
-
-    const { error } = await supabaseClient
-      .from("sellers")
-      .insert({
-        user_id: currentUser.id,
-        full_name: fullName,
-        email: currentUser.email,
-        phone: phone,
-        store_name: storeName,
-        status: "pending"
-      });
-
-    if (error) {
-      console.error("Seller insert error:", error);
-
-      if (message) {
-        message.textContent =
-          "تعذر إرسال الطلب: " + error.message;
-      }
-    } else {
-      if (message) {
-        message.textContent =
-          "تم إرسال طلبك بنجاح، وهو الآن بانتظار موافقة المدير.";
-      }
-
-      $("sellerForm")?.reset();
-    }
-
-    if (submitButton) {
-      submitButton.disabled = false;
-      submitButton.textContent = "إرسال طلب فتح المتجر";
-    }
-  });
-}
-
-/* =========================================
-   تشغيل التطبيق
-   ========================================= */
-
-async function startApp() {
-  await loadProducts();
-
-  const { data, error } =
-    await supabaseClient.auth.getSession();
-
-  if (error) {
-    console.error("Session error:", error);
-  }
-
-  await loadUserRole(data?.session?.user || null);
-
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    loadUserRole(session?.user || null);
-  });
-}
-
-startApp();
-ل الطلب";
-      }
-      return;
-    }
-
-    if (existing) {
-      if (message) {
-        message.textContent =
-          "لديك طلب متجر مسجل مسبقاً. حالة الطلب: " + existing.status;
-      }
-      if (submitButton) {
-        submitButton.disabled = false;
-        submitButton.textContent = "إرسال الطلب";
-      }
-      return;
-    }
-
-    const { error } = await supabaseClient
-      .from("sellers")
-      .insert({
-        user_id: currentUser.id,
-        full_name: fullName,
-        email: currentUser.email,
-        phone: phone,
-        store_name: storeName,
-        status: "pending"
-      });
-
-    if (error) {
-      console.error("Seller insert error:", error);
-      if (message) {
-        message.textContent = "تعذر إرسال الطلب: " + error.message;
-      }
-    } else {
-      if (message) {
-        message.textContent =
-          "تم إرسال طلب فتح المتجر بنجاح. انتظر موافقة الإدارة.";
-      }
-      $("sellerForm")?.reset();
-    }
-
-    if (submitButton) {
-      submitButton.disabled = false;
-      submitButton.textContent = "إرسال الطلب";
-    }
-  });
-}
-
-/* =========================================
-   تشغيل التطبيق
-   ========================================= */
-
-async function startApp() {
-  await loadProducts();
-
-  const { data, error } = await supabaseClient.auth.getSession();
-
-  if (error) {
-    console.error("Session error:", error);
-  }
-
-  await loadUserRole(data?.session?.user || null);
-
-  supabaseClient.auth.onAuthStateChange(
-    async (_event, session) => {
-      await loadUserRole(session?.user || null);
-    }
-  );
-
-  updateCartCount();
-}
-
-startApp();
+    if (!fullName
