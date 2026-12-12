@@ -887,3 +887,79 @@ if ($("sellerForm")) {
     const message = $("sellerFormMessage");
 
     if (!fullName
+ || !storeName || !phone) {
+      if (message) {
+        message.textContent = "يرجى ملء جميع الحقول.";
+      }
+      return;
+    }
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "جارٍ إرسال الطلب...";
+    }
+
+    if (message) {
+      message.textContent = "";
+    }
+
+    try {
+      const { error } = await supabaseClient
+        .from("sellers")
+        .insert({
+          user_id: currentUser.id,
+          full_name: fullName,
+          email: currentUser.email,
+          phone: phone,
+          store_name: storeName,
+          status: "pending"
+        });
+
+      if (error) throw error;
+
+      if (message) {
+        message.textContent = "تم إرسال طلب فتح المتجر بنجاح.";
+      }
+
+      event.target.reset();
+
+    } catch (error) {
+      console.error("Seller request error:", error);
+
+      if (message) {
+        message.textContent = "تعذر إرسال الطلب: " + error.message;
+      }
+
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = "إرسال طلب فتح المتجر";
+      }
+    }
+  });
+}
+
+/* تشغيل الموقع */
+
+async function startApp() {
+  await loadProducts();
+
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error("Session error:", error);
+    return;
+  }
+
+  await loadUserRole(data.session?.user || null);
+}
+
+supabaseClient.auth.onAuthStateChange((_event, session) => {
+  queueMicrotask(() => {
+    loadUserRole(session?.user || null);
+  });
+});
+
+startApp().catch((error) => {
+  console.error("App startup error:", error);
+});
