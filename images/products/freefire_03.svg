@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="900" viewBox="0 0 660 900">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#321027"/><stop offset=".52" stop-color="#ff3d5a"/><stop offset="1" stop-color="#ff8a00"/></linearGradient>
+ <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8a00" stop-opacity=".85"/><stop offset="1" stop-color="#ffe36e" stop-opacity=".18"/></linearGradient>
+ <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8a00"/><stop offset="1" stop-color="#ff3d5a"/></linearGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="26"/></filter>
+ <filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000" flood-opacity=".35"/></filter>
+</defs>
+<rect width="660" height="900" rx="48" fill="url(#bg)"/>
+<circle cx="80" cy="140" r="140" fill="#ff8a00" opacity=".28" filter="url(#blur)"/>
+<circle cx="600" cy="680" r="170" fill="#ffe36e" opacity=".22" filter="url(#blur)"/>
+<path d="M-40 560 Q180 420 340 570 T720 520 L720 940 L-40 940Z" fill="url(#glow)" opacity=".34"/>
+<g opacity=".18" fill="none" stroke="#fff"><circle cx="560" cy="160" r="70" stroke-width="2"/><circle cx="560" cy="160" r="95" stroke-width="2"/><path d="M0 730 Q160 640 300 760 T660 710" stroke-width="3"/></g>
+<rect x="46" y="48" width="568" height="804" rx="38" fill="none" stroke="#fff" stroke-opacity=".24" stroke-width="2"/>
+<rect x="72" y="78" width="230" height="48" rx="24" fill="#ffffff" fill-opacity=".14" stroke="#fff" stroke-opacity=".35"/>
+<text x="187" y="110" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="2">FREE FIRE</text>
+<g filter="url(#shadow)"><circle cx="330" cy="300" r="145" fill="#fff" fill-opacity=".09" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><circle cx="330" cy="300" r="118" fill="url(#glow)" opacity=".65"/><path d="M335 205 C390 270 390 315 360 355 C330 395 260 370 260 315 C260 280 285 250 300 225 C300 265 325 275 330 295 C350 265 345 235 335 205Z" fill="#ffe36e" stroke="#fff" stroke-width="5"/>
+        <path d="M330 300 C355 330 340 355 320 360 C295 355 292 330 310 310Z" fill="#fff2b0"/></g>
+<text x="330" y="570" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="49" font-weight="800">فري فاير</text>
+<text x="330" y="625" text-anchor="middle" fill="#eaf6ff" font-family="Arial,sans-serif" font-size="27">متوفر الآن</text>
+<g transform="translate(145 700)"><rect width="370" height="82" rx="41" fill="#fff"/><text x="185" y="54" text-anchor="middle" fill="#321027" font-family="Arial,sans-serif" font-size="34" font-weight="800">شحن الآن</text></g>
+<text x="330" y="820" text-anchor="middle" fill="#fff" fill-opacity=".72" font-family="Arial,sans-serif" font-size="17">SOUQI • سوقي</text>
+</svg>
