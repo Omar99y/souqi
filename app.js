@@ -65,6 +65,59 @@ function showToast(message) {
   setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
+/* صور المنتجات المرفوعة في سوقي */
+
+const PRODUCT_IMAGE_GROUPS = {
+  pubg: [
+    "pubg_uc_01.svg", "pubg_uc_02.svg", "pubg_uc_03.svg",
+    "pubg_uc_04.svg", "pubg_uc_05.svg"
+  ],
+  freefire: [
+    "freefire_01.svg", "freefire_02.svg",
+    "freefire_03.svg", "freefire_04.svg"
+  ],
+  roblox: ["roblox_01.svg", "roblox_02.svg"],
+  google: ["googleplay_01.svg", "googleplay_02.svg", "googleplay_03.svg"],
+  cases: ["case_01.svg", "case_02.svg"],
+  chargers: ["charger_01.svg", "charger_02.svg"],
+  cables: ["cable_01.svg", "cable_02.svg"],
+  earbuds: ["earbuds_01.svg"],
+  headphones: ["headphones_01.svg"],
+  power: ["powerbank_01.svg"],
+  accessories: ["accessory_01.svg"]
+};
+
+function getProductImage(product) {
+  const text = [
+    product.name || "",
+    product.category || "",
+    product.description || ""
+  ].join(" ").toLowerCase();
+
+  let group = null;
+
+  if (/pubg|ببجي|شدات/.test(text)) group = "pubg";
+  else if (/free\s*fire|freefire|فري\s*فاير|جواهر/.test(text)) group = "freefire";
+  else if (/roblox|روبلوكس|robux/.test(text)) group = "roblox";
+  else if (/google\s*play|جوجل\s*بلاي|بطاقة جوجل/.test(text)) group = "google";
+  else if (/سماعة رأس|هيدفون|headphone/.test(text)) group = "headphones";
+  else if (/سماعات|ايربود|earbud|بلوتوث/.test(text)) group = "earbuds";
+  else if (/باور.?بانك|power.?bank/.test(text)) group = "power";
+  else if (/شاحن|charger/.test(text)) group = "chargers";
+  else if (/كابل|كيبل|سلك|cable|type.?c/.test(text)) group = "cables";
+  else if (/كفر|غطاء|جراب|case/.test(text)) group = "cases";
+  else if (/إكسسوار|اكسسوار|إكسسوارات|اكسسوارات|accessor/.test(text)) group = "accessories";
+
+  if (group) {
+    const images = PRODUCT_IMAGE_GROUPS[group];
+    const seed = Array.from(String(product.name || ""))
+      .reduce((sum, char) => sum + char.charCodeAt(0), 0);
+    return "images/products/" + images[seed % images.length];
+  }
+
+  return safeImageURL(product.image_url);
+}
+
 function setAuthMessage(message) {
   if ($("authMessage")) $("authMessage").textContent = message;
 }
@@ -137,7 +190,7 @@ function renderProducts() {
   $("emptyState")?.classList.add("hidden");
 
   grid.innerHTML = filtered.map((product) => {
-    const imageURL = safeImageURL(product.image_url);
+    const imageURL = getProductImage(product);
 
     const image = imageURL
       ? `<img src="${imageURL}" alt="${escapeHTML(product.name)}" loading="lazy">`
@@ -228,7 +281,6 @@ if ($("cartButton")) {
     );
   });
 }
-
 /* =========================================
    الحساب وتسجيل الدخول
    ========================================= */
@@ -498,9 +550,7 @@ async function reviewSeller(id, status) {
 
   await loadPendingSellers();
   await loadAdminStats();
-}
-
-/* =========================================
+  }/* =========================================
    مراجعة المنتجات
    ========================================= */
 
@@ -774,7 +824,6 @@ document.addEventListener("click", async (event) => {
       productButton.dataset.id,
       productButton.dataset.reviewProduct
     );
-  
   }
 });
 
