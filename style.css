@@ -348,7 +348,7 @@ main {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: saturate(1.4) contrast(1.12) brightness(1.06);
+  filter: saturate(1.7) contrast(1.2) brightness(0.98);
 }
 
 .product-placeholder {
