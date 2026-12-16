@@ -87,7 +87,10 @@ const PRODUCT_IMAGE_GROUPS = {
   accessories: ["accessory_01.svg"]
 };
 
-function getProductImage(product) {
+function getProductImage(product) { 
+   // استخدم رابط الصورة الذي أدخله المدير أولاً.
+  const savedImage = safeImageURL(product.image_url);
+  if (savedImage) return savedImage;
   const text = [
     product.name || "",
     product.category || "",
